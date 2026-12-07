@@ -1,5 +1,10 @@
 #' Calculate Cosine Similarity for Text Analysis
 #'
+#' For each actor and year, computes the cosine similarity between each
+#' dictionary term and its liberal and illiberal word lists across all
+#' bootstrapped embeddings. A term that is missing from an actor's vocabulary
+#' gets a missing score and is left out of the \code{"AVERAGE"} row.
+#'
 #' @importFrom crayon make_style
 #' @importFrom progress progress_bar
 #' @importFrom quanteda dfm dfm_lookup dictionary tokens
@@ -11,26 +16,33 @@
 #'
 #' @param country Character string specifying the country name.
 #' @param model Character string specifying model identifier.
-#' @param which Character string specifying which dictionary to use
-#'   (e.g. "immigration", "gender").
-#' @param output_dir Character string specifying output directory.
-#'@param embeddings_path Character. Path to a directory containing
-#' pre-trained word embeddings.
+#' @param which Name of the dictionary in \code{dataset} to use. The package
+#'   ships one example dictionary, \code{"immigration"}.
+#' @param output_dir Directory for the results if \code{save = TRUE}.
 #' @param save Logical. Whether to save results to disk.
-#' @param output_dir Character string. Output directory if \code{save = TRUE}.
-#' @return A data frame with cosine similarity results.
+#' @param embeddings_path The directory that was passed as \code{output_dir} to
+#'   \code{\link{train_word_embeddings}()}, without the country and model
+#'   subfolders.
+#' @param dataset A named list of dictionaries. Defaults to the packaged
+#'   \code{\link{dictionaries}}.
+#' @return A list with one data frame of cosine similarity results, named after
+#'   \code{which}.
 #' @export
-
-
-
-
+#'
+#' @examples
+#' \dontrun{
+#' train_word_embeddings()
+#' results <- calc_cosSim(save = TRUE)
+#' plot_libVillib_wordfacet(results = results)
+#' }
 calc_cosSim <- function(
     country = "Italy",
     model = "model1",
     which = "immigration",
-    output_dir = NULL,
+    output_dir = "./models_cosSim_ci",
     save = FALSE,
-    embeddings_path = NULL
+    embeddings_path = "./models_wordembeddings",
+    dataset = illibindex::dictionaries
 ) {
   
   styles <- initialize_styles()
@@ -50,10 +62,11 @@ calc_cosSim <- function(
     )
   }
   
-  if (!file.exists(embeddings_path)) {
+  if (!dir.exists(embeddings_path)) {
     stop(
-      "The supplied embeddings file does not exist:\n",
-      embeddings_path,
+      "The embeddings directory does not exist:\n  ", embeddings_path, "\n",
+      "Run `train_word_embeddings()` first, or point `embeddings_path` to the ",
+      "`output_dir` you trained into.",
       call. = FALSE
     )
   }
@@ -65,7 +78,7 @@ calc_cosSim <- function(
     output_dir = embeddings_path
   )
   
-  dict_data <- process_dictionary(which = which)
+  dict_data <- process_dictionary(dataset = dataset, which = which)
   liberal_lists   <- dict_data$liberal
   illiberal_lists <- dict_data$illiberal
 
@@ -109,9 +122,9 @@ calc_cosSim <- function(
         liberal_dict <- dictionary(list(liberal_dict = liberal))
         illiberal_dict <- dictionary(list(illiberal_dict = illiberal))
         # empty object to hold scores
-        lib_scores <- c()
-        illib_scores <- c()
-        LibIllibscores <- c()
+        lib_scores <- numeric(0)
+        illib_scores <- numeric(0)
+        LibIllibscores <- numeric(0)
         #
         cat("\n")
 
@@ -143,7 +156,7 @@ calc_cosSim <- function(
             # Compute the cosine similarity matrix for the current model
             cos_sim <- sim2(x = word_vectors, y = vec_currentword, method = "cosine", norm = "l2")
             # convert rownames to a column
-            cos_sim <- tibble::rownames_to_column(data.frame(cos_sim), var = "terms")
+            cos_sim <- data.frame(terms = rownames(cos_sim), score = as.vector(cos_sim))
             # Now looking up words in dictionary
             worddfm_lib <- dfm_lookup(dfm(tokens(cos_sim$terms)), dictionary = liberal_dict)
             worddf_lib <- convert(worddfm_lib, to = "data.frame")
@@ -162,8 +175,8 @@ calc_cosSim <- function(
             illib_words <- cos_sim_combined %>% subset.data.frame(cos_sim_combined$illiberal_dict > 0)
             ## Calculating mean similarity
             # using base R
-            lib_score <- mean(lib_words[[current_word]])
-            illib_score <- mean(illib_words[[current_word]])
+            lib_score <- mean(lib_words[["score"]])
+            illib_score <- mean(illib_words[["score"]])
             # seems to work
             # Taking the difference between the liberal and illiberal cosine distance
             LibIllib_score <- lib_score - illib_score

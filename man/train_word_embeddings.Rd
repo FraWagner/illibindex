@@ -5,7 +5,7 @@
 \title{Train word embeddings from a corpus}
 \usage{
 train_word_embeddings(
-  corpus = corpus_ITA,
+  corpus = illibindex::corpus_ITA,
   model_name = "model1",
   country = "Italy",
   speaker_party = "Speaker_party",
@@ -14,7 +14,9 @@ train_word_embeddings(
   window_size = 10,
   drop_parties = c("RE"),
   min_docs = 50,
-  output_dir = "./models_wordembeddings/"
+  output_dir = "./models_wordembeddings/",
+  learning_rate = 0.15,
+  x_max = 10
 )
 }
 \arguments{
@@ -38,6 +40,13 @@ coercible to integer). Defaults to \code{"year"}.}
 \item{min_docs}{Minimum number of documents required per year.}
 
 \item{output_dir}{Path to the directory for storing models (relative to working directory).}
+
+\item{learning_rate}{Learning rate for GloVe optimisation. Defaults to
+\code{0.15}, as in the paper. Lower values (e.g. \code{0.05}) help when
+training stops with a "cost is too big" error.}
+
+\item{x_max}{Maximum co-occurrence count for GloVe weighting. Defaults to
+\code{10}, as in the paper.}
 }
 \value{
 Saves RDS files with word embeddings; returns nothing.
@@ -47,12 +56,16 @@ This function trains GloVe-based word embeddings for individual speakers
 using a bootstrapping procedure on a \code{quanteda::tokens} object.
 }
 \details{
-If \code{corpus} is \code{NULL}, the function uses a built-in Italian
-tokens corpus shipped with the package. For other countries, users
-must supply their own tokens object.
+By default the function uses \code{\link{corpus_ITA}}, a sample of Italian
+parliamentary speeches shipped with the package. For other data, supply your
+own tokens object.
 }
 \examples{
 \dontrun{
-train_word_embeddings(corpus = your_tokens_object)
+# Italian sample corpus with the default settings
+train_word_embeddings()
+
+# Your own tokens object
+train_word_embeddings(corpus = your_tokens_object, country = "Austria")
 }
 }

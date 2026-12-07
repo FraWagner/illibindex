@@ -4,7 +4,7 @@
 \alias{process_dictionary}
 \title{Process a dictionary into liberal and illiberal term lists}
 \usage{
-process_dictionary(dataset = dictionaries, which)
+process_dictionary(dataset = illibindex::dictionaries, which)
 }
 \arguments{
 \item{dataset}{A named list of dictionary data frames.}

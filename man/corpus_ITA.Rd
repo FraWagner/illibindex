@@ -5,8 +5,9 @@
 \alias{corpus_ITA}
 \title{Example Corpus: Italian Parliamentary Speeches (2018–2022)}
 \format{
-A \code{quanteda::tokens} object with document-level variables
-including \code{Speaker_party} and \code{year_month}.
+A \code{quanteda::tokens} object with 7,122 documents and
+document-level variables including \code{Speaker_party}, \code{year} and
+\code{year_month}.
 }
 \source{
 https://clarin.si/repository/xmlui/handle/11356/1864
@@ -15,6 +16,9 @@ https://clarin.si/repository/xmlui/handle/11356/1864
 data(corpus_ITA)
 }
 \description{
-A tokenized \code{quanteda} tokens object from Italian parties.
+A sample of the Italian ParlaMint data, limited to two parties (FdI and PD)
+to keep the package small. It is the default input of
+\code{\link{train_word_embeddings}()}. The text is already tokenized and
+stemmed in the same way as in the paper.
 }
 \keyword{datasets}

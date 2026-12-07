@@ -20,7 +20,7 @@
 #' @importFrom rlang .data
 #'
 #' @export
-process_dictionary <- function(dataset = dictionaries, which) {
+process_dictionary <- function(dataset = illibindex::dictionaries, which) {
   
   if (!is.list(dataset)) {
     stop("`dataset` must be a named list of dictionaries.", call. = FALSE)

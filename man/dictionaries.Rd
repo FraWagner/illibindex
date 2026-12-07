@@ -3,12 +3,13 @@
 \docType{data}
 \name{dictionaries}
 \alias{dictionaries}
-\title{Dictionary List for Illiberalism Measurement}
+\title{Example Dictionary for Illiberalism Measurement}
 \format{
-A named list of length 13. Each element is a data frame with:
+A named list of length 1 (\code{immigration}). The data frame has:
 \describe{
-\item{country}{Country or scope identifier (e.g. \code{"all"})}
-\item{term}{Dictionary concept (e.g. immigration, sovereignty)}
+\item{country}{Scope identifier; only rows marked \code{"all"} are used}
+\item{term}{Stemmed policy terms (\code{immigra}, \code{asylum},
+\code{border}, \code{migrat}, \code{migrant})}
 \item{\if{html}{\out{<term>}}_liberal}{Character vector of liberal seed words}
 \item{\if{html}{\out{<term>}}_illiberal}{Character vector of illiberal seed words}
 }
@@ -17,9 +18,10 @@ A named list of length 13. Each element is a data frame with:
 data(dictionaries)
 }
 \description{
-A list of country- or language-specific dictionaries used to compute
-liberal and illiberal word embeddings. Each element of the list is a
-data frame containing a column \code{term} and paired columns of the
-form \code{<term>_liberal} and \code{<term>_illiberal}.
+The immigration dictionary from the paper, included as an example and as the
+default of \code{\link{calc_cosSim}()}. You can supply your own dictionaries
+in the same format. Each element of the list is a data frame containing the
+columns \code{country} and \code{term} and paired columns of the form
+\code{<term>_liberal} and \code{<term>_illiberal}.
 }
 \keyword{datasets}

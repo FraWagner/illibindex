@@ -2,12 +2,13 @@ citHeader("To cite illibindex in publications:")
 
 bibentry(
   bibtype  = "Article",
-  title    = "Measuring Illiberalism: Mapping Illiberalism in Seven Countries, 2000-2022",
-  author   = "Dean Schafer, Franziska Wagner, Mehmet Yavuz",
+  title    = "Measuring Varieties of Illiberalism: A Word Embedding Approach to Ideological Scaling",
+  author   = c(
+    person("Dean", "Schafer"),
+    person("Franziska", "Wagner"),
+    person("Mehmet", "Yavuz")
+  ),
   journal  = "Political Science Research and Methods",
-  year     = 2025,
-  volume   = "xxx",
-  number   = "xxx",
-  pages    = "xxx",
-  doi      = 10.33774/apsa-2025-xdd54-v2
+  year     = "forthcoming",
+  note     = "Replication data: https://doi.org/10.7910/DVN/WKNNKK"
 )

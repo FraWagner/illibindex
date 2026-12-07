@@ -8,7 +8,9 @@ plot_libVillib_wordfacet(
   country = "Italy",
   model = "model1",
   results = NULL,
-  use_demo = TRUE
+  use_demo = TRUE,
+  which = "immigration",
+  output_dir = "./models_cosSim_ci"
 )
 }
 \arguments{
@@ -17,11 +19,29 @@ plot_libVillib_wordfacet(
 \item{model}{Character string specifying the model identifier.}
 
 \item{results}{Optional. A results object from calc_cosSim(). If NULL,
-will attempt to load from file or use demo_results as fallback.}
+will attempt to load from file or use demo_cossim_IT as fallback.}
 
 \item{use_demo}{Logical. If TRUE and no results file found, use demo_cossim_IT.
 Default is TRUE.}
+
+\item{which}{Name of the dictionary whose saved results should be loaded when
+\code{results} is NULL.}
+
+\item{output_dir}{The \code{output_dir} used in \code{calc_cosSim(save = TRUE)},
+searched when \code{results} is NULL.}
+}
+\value{
+A ggplot object.
 }
 \description{
 Plot Similarity Scores for Words in a Political Context
+}
+\details{
+Scores and interval bounds are averaged across all time periods in
+the results. Use \code{\link{plot_libVillib_time}()} for change over time.
+}
+\examples{
+# Falls back on the Italian sample if you have no saved results
+plot_libVillib_wordfacet()
+
 }

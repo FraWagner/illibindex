@@ -8,9 +8,10 @@ calc_cosSim(
   country = "Italy",
   model = "model1",
   which = "immigration",
-  output_dir = NULL,
+  output_dir = "./models_cosSim_ci",
   save = FALSE,
-  embeddings_path = NULL
+  embeddings_path = "./models_wordembeddings",
+  dataset = illibindex::dictionaries
 )
 }
 \arguments{
@@ -18,19 +19,34 @@ calc_cosSim(
 
 \item{model}{Character string specifying model identifier.}
 
-\item{which}{Character string specifying which dictionary to use
-(e.g. "immigration", "gender").}
+\item{which}{Name of the dictionary in \code{dataset} to use. The package
+ships one example dictionary, \code{"immigration"}.}
 
-\item{output_dir}{Character string. Output directory if \code{save = TRUE}.}
+\item{output_dir}{Directory for the results if \code{save = TRUE}.}
 
 \item{save}{Logical. Whether to save results to disk.}
 
-\item{embeddings_path}{Character. Path to a directory containing
-pre-trained word embeddings.}
+\item{embeddings_path}{The directory that was passed as \code{output_dir} to
+\code{\link{train_word_embeddings}()}, without the country and model
+subfolders.}
+
+\item{dataset}{A named list of dictionaries. Defaults to the packaged
+\code{\link{dictionaries}}.}
 }
 \value{
-A data frame with cosine similarity results.
+A list with one data frame of cosine similarity results, named after
+\code{which}.
 }
 \description{
-Calculate Cosine Similarity for Text Analysis
+For each actor and year, computes the cosine similarity between each
+dictionary term and its liberal and illiberal word lists across all
+bootstrapped embeddings. A term that is missing from an actor's vocabulary
+gets a missing score and is left out of the \code{"AVERAGE"} row.
+}
+\examples{
+\dontrun{
+train_word_embeddings()
+results <- calc_cosSim(save = TRUE)
+plot_libVillib_wordfacet(results = results)
+}
 }

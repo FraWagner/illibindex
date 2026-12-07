@@ -14,6 +14,11 @@
 #' @param drop_parties A vector of actors to exclude.
 #' @param min_docs Minimum number of documents required per year.
 #' @param output_dir Path to the directory for storing models (relative to working directory).
+#' @param learning_rate Learning rate for GloVe optimisation. Defaults to
+#'   \code{0.15}, as in the paper. Lower values (e.g. \code{0.05}) help when
+#'   training stops with a "cost is too big" error.
+#' @param x_max Maximum co-occurrence count for GloVe weighting. Defaults to
+#'   \code{10}, as in the paper.
 #' @return Saves RDS files with word embeddings; returns nothing.
 #' @import quanteda
 #' @importFrom text2vec GlobalVectors
@@ -22,19 +27,23 @@
 #' @importFrom crayon blue red yellow
 #' 
 #' @details
-#' If \code{corpus} is \code{NULL}, the function uses a built-in Italian
-#' tokens corpus shipped with the package. For other countries, users
-#' must supply their own tokens object.
-#' 
+#' By default the function uses \code{\link{corpus_ITA}}, a sample of Italian
+#' parliamentary speeches shipped with the package. For other data, supply your
+#' own tokens object.
+#'
 #' @export
 #'
 #' @examples
 #' \dontrun{
-#' train_word_embeddings(corpus = your_tokens_object)
+#' # Italian sample corpus with the default settings
+#' train_word_embeddings()
+#'
+#' # Your own tokens object
+#' train_word_embeddings(corpus = your_tokens_object, country = "Austria")
 #' }
 
 train_word_embeddings <- function(
-    corpus = corpus_ITA,
+    corpus = illibindex::corpus_ITA,
     model_name = "model1",
     country = "Italy",
     speaker_party = "Speaker_party",
@@ -43,7 +52,9 @@ train_word_embeddings <- function(
     window_size = 10,
     drop_parties = c("RE"),
     min_docs = 50,
-    output_dir = "./models_wordembeddings/"
+    output_dir = "./models_wordembeddings/",
+    learning_rate = 0.15,
+    x_max = 10
 ) {
   
   # ---- Validate corpus (tokens only) ----
@@ -83,7 +94,7 @@ train_word_embeddings <- function(
   set.seed(1999)
 
   for (name in actors) {
-    corpus <- tokens_subset(corpus_all, Speaker_party == name)
+    corpus <- tokens_subset(corpus_all, actor_name == name)
 
     for (y in years) {
       cat(crayon::red("for year", y, "... "))
@@ -107,7 +118,7 @@ train_word_embeddings <- function(
         fcm <- fcm(bootstrapped_corpus, context = "window", count = "weighted",
                    weights = 1 / (1:window_size), tri = TRUE, window = window_size)
 
-        glove <- GlobalVectors$new(rank = 50, x_max = 10)
+        glove <- GlobalVectors$new(rank = 50, x_max = x_max, learning_rate = learning_rate)
         wv_main <- glove$fit_transform(fcm, n_iter = 10, convergence_tol = 0.01, n_threads = 16)
         wv_context <- glove$components
         word_vectors <- wv_main + t(wv_context)
